@@ -1,100 +1,139 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useLayoutEffect } from "react"
 import { useTheme } from "@/components/theme-provider"
 import { Moon, Sun, Menu, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Journey", href: "#journey" },
-  { label: "Projects", href: "#projects" },
+  { label: "Work", href: "#projects" },
   { label: "Skills", href: "#skills" },
-  { label: "Certifications", href: "#certifications" },
   { label: "Contact", href: "#contact" },
 ]
 
 export function Navbar() {
-  const { theme, setTheme } = useTheme()
-  const [scrolled, setScrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState("")
+  const listRef = useRef<HTMLDivElement>(null)
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
 
   useEffect(() => {
     setMounted(true)
-    
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+
+    // Scrollspy: whichever section crosses the middle band of the viewport is active.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`)
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    )
+    document.querySelectorAll("main section[id]").forEach((s) => observer.observe(s))
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      observer.disconnect()
     }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
+  // Slide the highlight pill under the active link.
+  useLayoutEffect(() => {
+    const el = listRef.current?.querySelector<HTMLAnchorElement>(`a[href="${active}"]`)
+    setPill(el ? { x: el.offsetLeft, w: el.offsetWidth } : null)
+  }, [active])
+
   return (
-    <nav
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        scrolled ? "glass py-3" : "bg-transparent py-5",
-      )}
-    >
-      <div className="container mx-auto px-4 flex items-center justify-between">
-        <a href="#home" className="text-xl font-bold text-foreground hover:text-primary transition-colors duration-200">
-          JLR
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      <nav
+        aria-label="Primary"
+        className={cn(
+          "mx-auto flex max-w-6xl items-center justify-between rounded-full border px-2 py-2 transition-[background-color,border-color,backdrop-filter] duration-300",
+          scrolled || open
+            ? "border-border bg-background/80 backdrop-blur-md"
+            : "border-transparent bg-transparent",
+        )}
+      >
+        <a href="#home" className="press flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium">
+          <span className="grid size-6 place-items-center rounded-full bg-foreground font-serif text-[0.95rem] italic text-background">
+            j
+          </span>
+          <span className="hidden sm:inline">Josiah Rosell</span>
         </a>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div ref={listRef} className="relative hidden items-center md:flex">
+          {pill && (
+            <span
+              aria-hidden
+              className="absolute inset-y-0 left-0 rounded-full bg-secondary transition-[transform,width] duration-300 ease-[var(--ease-out)]"
+              style={{ transform: `translateX(${pill.x}px)`, width: pill.w }}
+            />
+          )}
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200 relative group"
+              aria-current={active === item.href ? "true" : undefined}
+              className={cn(
+                "relative rounded-full px-4 py-1.5 text-sm transition-colors duration-200",
+                active === item.href ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
             >
               {item.label}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
             </a>
           ))}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1">
           <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="p-2 rounded-full glass hover:glow-sm transition-all duration-300 min-w-[40px] min-h-[40px] flex items-center justify-center"
-            aria-label="Toggle theme"
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            className="press grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            aria-label={mounted ? `Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme` : "Toggle theme"}
           >
-            {!mounted ? (
-              <div className="w-5 h-5" />
-            ) : theme === "dark" ? (
-              <Sun className="w-5 h-5 text-primary" />
-            ) : (
-              <Moon className="w-5 h-5 text-primary" />
-            )}
+            {mounted && (resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />)}
           </button>
-
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-full glass"
-            aria-label="Toggle menu"
+          <a
+            href="#contact"
+            className="press hidden rounded-full bg-foreground px-4 py-1.5 text-sm font-medium text-background sm:inline-block"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            Say hello
+          </a>
+          <button
+            onClick={() => setOpen(!open)}
+            className="press grid size-9 place-items-center rounded-full hover:bg-secondary md:hidden"
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            {open ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
         </div>
-      </div>
+      </nav>
 
-      {mobileMenuOpen && (
-        <div className="md:hidden glass mt-2 mx-4 rounded-xl p-4 animate-fade-in-up">
-          {navItems.map((item) => (
+      {open && (
+        <div
+          id="mobile-menu"
+          className="rise mx-auto mt-2 max-w-6xl rounded-2xl border border-border bg-background/95 p-2 backdrop-blur-md md:hidden"
+          style={{ animationDuration: "250ms" }}
+        >
+          {navItems.map((item, i) => (
             <a
               key={item.href}
               href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-3 px-4 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-all duration-200"
+              onClick={() => setOpen(false)}
+              className="flex items-baseline justify-between rounded-xl px-4 py-3 text-lg hover:bg-secondary"
             >
               {item.label}
+              <span className="label">0{i + 1}</span>
             </a>
           ))}
         </div>
       )}
-    </nav>
+    </header>
   )
 }

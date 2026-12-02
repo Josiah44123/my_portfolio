@@ -1,297 +1,185 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useState, useRef } from "react"
-import { ChevronDown, Github, Linkedin, Mail, Download } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowDown, ArrowUpRight, Github, Linkedin } from "lucide-react"
 
-const TYPEWRITER_TEXTS = [
-  "Computer Science Undergraduate",
-  "Aspiring Software Developer",
-  "Tech Enthusiast",
-  "Lifelong Learner"
+const FACTS = [
+  { k: "Now", v: "President, JPCS — DLSL Chapter" },
+  { k: "Recent", v: "4th place, InterCICSkwela 2026 Hackathon" },
+  { k: "Standing", v: "Dean's Lister, BS Computer Science" },
 ]
 
-function TypeWriter({ texts, className }: { texts: string[]; className?: string }) {
-  const [currentTextIndex, setCurrentTextIndex] = useState(0)
-  const [currentText, setCurrentText] = useState("")
-  const [isDeleting, setIsDeleting] = useState(false)
-
+function useManilaTime() {
+  const [time, setTime] = useState<string | null>(null)
   useEffect(() => {
-    const text = texts[currentTextIndex]
-    const timeout = setTimeout(
-      () => {
-        if (!isDeleting) {
-          if (currentText.length < text.length) {
-            setCurrentText(text.slice(0, currentText.length + 1))
-          } else {
-            setTimeout(() => setIsDeleting(true), 2000)
-          }
-        } else {
-          if (currentText.length > 0) {
-            setCurrentText(text.slice(0, currentText.length - 1))
-          } else {
-            setIsDeleting(false)
-            setCurrentTextIndex((prev) => (prev + 1) % texts.length)
-          }
-        }
-      },
-      isDeleting ? 50 : 100,
-    )
-    return () => clearTimeout(timeout)
-  }, [currentText, isDeleting, currentTextIndex, texts])
-
-  return (
-    <span className={className}>
-      {currentText}
-      <span className="animate-blink text-primary">|</span>
-    </span>
-  )
+    const fmt = new Intl.DateTimeFormat("en-PH", {
+      timeZone: "Asia/Manila",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+    const tick = () => setTime(fmt.format(new Date()))
+    tick()
+    const id = setInterval(tick, 15_000)
+    return () => clearInterval(id)
+  }, [])
+  return time
 }
 
-function FloatingBinary({ id, mousePos }: { id: number; mousePos: { x: number; y: number } }) {
-  const initialX = useRef(Math.random() * 100)
-  const initialY = useRef(Math.random() * 100)
-  const speed = useRef(0.3 + Math.random() * 0.2)
-  const char = useRef(Math.random() > 0.5 ? "1" : "0")
-  const size = useRef(10 + Math.random() * 6)
-
-  const mouseRef = useRef(mousePos)
-  useEffect(() => {
-    mouseRef.current = mousePos
-  }, [mousePos])
-
-  const [state, setState] = useState({
-    pos: { x: initialX.current, y: initialY.current },
-    offset: { x: 0, y: 0 }
-  })
-
-  useEffect(() => {
-    const animate = () => {
-      setState((prev) => {
-        let newY = prev.pos.y - speed.current
-        if (newY < -5) {
-          newY = 105
-          initialX.current = Math.random() * 100
-        }
-        const newPos = { x: initialX.current, y: newY }
-
-        const dx = mouseRef.current.x - newPos.x
-        const dy = mouseRef.current.y - newPos.y
-        const distance = Math.sqrt(dx * dx + dy * dy)
-        const attractionRadius = 15
-
-        let newOffset = { x: prev.offset.x * 0.9, y: prev.offset.y * 0.9 }
-        if (distance < attractionRadius && distance > 0) {
-          const force = ((attractionRadius - distance) / attractionRadius) * 8
-          newOffset = { x: (dx / distance) * force, y: (dy / distance) * force }
-        }
-
-        return { pos: newPos, offset: newOffset }
-      })
-    }
-
-    const interval = setInterval(animate, 50)
-    return () => clearInterval(interval)
-  }, [])
-
+// Each letter lifts on hover; screen readers get the whole word via aria-label on the h1.
+function Letters({ text }: { text: string }) {
   return (
-    <div
-      className="absolute font-mono text-primary/30 pointer-events-none select-none"
-      style={{
-        left: `${state.pos.x + state.offset.x}%`,
-        top: `${state.pos.y + state.offset.y}%`,
-        fontSize: size.current,
-        transform: "translate(-50%, -50%)",
-        transition: "left 0.1s ease-out, top 0.1s ease-out",
-      }}
-    >
-      {char.current}
-    </div>
+    <>
+      {[...text].map((ch, i) => (
+        <span
+          key={i}
+          aria-hidden
+          className="inline-block transition-transform duration-300 ease-[var(--ease-out)] [@media(hover:hover)]:hover:-translate-y-[0.08em]"
+        >
+          {ch === " " ? " " : ch}
+        </span>
+      ))}
+    </>
   )
 }
 
 export function HeroSection() {
-  const [mounted, setMounted] = useState(false)
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 })
-  const sectionRef = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLElement>(null)
+  const time = useManilaTime()
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!sectionRef.current) return
-    const rect = sectionRef.current.getBoundingClientRect()
-    const x = ((e.clientX - rect.left) / rect.width) * 100
-    const y = ((e.clientY - rect.top) / rect.height) * 100
-    setMousePos({ x, y })
+  // Write cursor position straight to CSS vars: no React re-render per mouse move.
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || !ref.current) return
+    const r = ref.current.getBoundingClientRect()
+    ref.current.style.setProperty("--x", `${e.clientX - r.left}px`)
+    ref.current.style.setProperty("--y", `${e.clientY - r.top}px`)
   }
-
-  const floatingParticles = Array.from({ length: 25 }, (_, i) => i)
 
   return (
     <section
-      ref={sectionRef}
+      ref={ref}
       id="home"
-      className="min-h-screen flex flex-col items-center justify-center relative px-4 overflow-hidden"
-      onMouseMove={handleMouseMove}
+      onPointerMove={onPointerMove}
+      className="relative flex min-h-[min(100svh,60rem)] flex-col justify-end overflow-hidden px-4 pb-10 pt-28 [--x:75%] [--y:30%]"
     >
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute w-[600px] h-[600px] rounded-full blur-3xl transition-all duration-300 ease-out"
-          style={{
-            background: `radial-gradient(circle, oklch(0.72 0.18 195 / 0.25) 0%, transparent 70%)`,
-            left: `${mousePos.x}%`,
-            top: `${mousePos.y}%`,
-            transform: "translate(-50%, -50%)",
-          }}
-        />
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-        <div
-          className="absolute bottom-1/3 right-1/4 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-        {mounted && floatingParticles.map((id) => <FloatingBinary key={id} id={id} mousePos={mousePos} />)}
-      </div>
-
-      <div className="absolute inset-0 pointer-events-none opacity-[0.02]">
-        <div
-          className="absolute w-[600px] h-[600px] rounded-full blur-3xl transition-all duration-300 ease-out"
-          style={{
-            background: `radial-gradient(circle, oklch(0.72 0.18 195 / 0.25) 0%, transparent 70%)`,
-            left: `${mousePos.x}%`,
-            top: `${mousePos.y}%`,
-            transform: "translate(-50%, -50%)",
-          }}
-        />
-         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-        <div
-          className="absolute bottom-1/3 right-1/4 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-        {mounted && floatingParticles.map((id) => <FloatingBinary key={id} id={id} mousePos={mousePos} />)}
-      </div>
-
+      {/* Dot grid, plus a brighter copy revealed around the cursor. */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-[0.02]"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 text-foreground/[0.09]"
         style={{
-          backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)`,
-          backgroundSize: "50px 50px",
+          backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+          maskImage: "linear-gradient(to bottom, black 40%, transparent)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 text-primary"
+        style={{
+          backgroundImage: "radial-gradient(currentColor 1.2px, transparent 1.2px)",
+          backgroundSize: "28px 28px",
+          maskImage: "radial-gradient(220px circle at var(--x) var(--y), black, transparent)",
+          WebkitMaskImage: "radial-gradient(220px circle at var(--x) var(--y), black, transparent)",
         }}
       />
 
-      <div className="absolute top-20 left-8 w-20 h-20 border-l-2 border-t-2 border-primary/20 rounded-tl-xl" />
-      <div className="absolute top-20 right-8 w-20 h-20 border-r-2 border-t-2 border-primary/20 rounded-tr-xl" />
-      <div className="absolute bottom-20 left-8 w-20 h-20 border-l-2 border-b-2 border-primary/20 rounded-bl-xl" />
-      <div className="absolute bottom-20 right-8 w-20 h-20 border-r-2 border-b-2 border-primary/20 rounded-br-xl" />
-
-      <div className="hidden lg:flex absolute left-8 top-1/2 -translate-y-1/2 flex-col gap-5 items-center">
-        <div className="w-px h-24 bg-gradient-to-b from-transparent via-primary/50 to-transparent" />
-        <a
-          href="https://github.com/Josiah44123"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-3 glass rounded-xl hover:bg-primary/20 hover:scale-110 transition-all duration-300"
-        >
-          <Github className="w-6 h-6 text-muted-foreground hover:text-primary" />
-        </a>
-        <a
-          href="https://www.linkedin.com/in/josiahlamuelrosell/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-3 glass rounded-xl hover:bg-primary/20 hover:scale-110 transition-all duration-300"
-        >
-          <Linkedin className="w-6 h-6 text-muted-foreground hover:text-primary" />
-        </a>
-        <a
-          href="mailto:josiah.rosell@dlsl.edu.ph" 
-          className="p-3 glass rounded-xl hover:bg-primary/20 hover:scale-110 transition-all duration-300"
-        >
-          <Mail className="w-6 h-6 text-muted-foreground hover:text-primary" />
-        </a>
-        <div className="w-px h-24 bg-gradient-to-b from-transparent via-primary/50 to-transparent" />
-      </div>
-
-      <div className="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 flex-col gap-4 items-end">
-        <div className="flex items-center gap-3 text-sm text-muted-foreground glass px-4 py-2 rounded-xl">
-          <span className="w-3 h-3 rounded-full bg-green-500 animate-pulse" />
-          <span className="font-medium">Open to opportunities</span>
+      <div className="relative mx-auto w-full max-w-6xl">
+        <div className="rise mb-10 flex flex-wrap items-center gap-x-6 gap-y-2 label" style={{ "--d": "0ms" } as React.CSSProperties}>
+          <span className="flex items-center gap-2 text-foreground">
+            <span className="size-1.5 rounded-full bg-primary [animation:pulse-dot_2s_ease-in-out_infinite]" />
+            Open to internships
+          </span>
+          <span>Lipa, PH · {time ?? "--:--"} PHT</span>
+          <span className="hidden sm:inline">Portfolio ’26</span>
         </div>
-        <div className="text-sm text-muted-foreground/60 font-mono glass px-4 py-2 rounded-xl">DLSL • BSCS</div>
-      </div>
 
-      <div
-        className={`text-center relative z-10 transition-all duration-1000 ${
-          mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-        }`}
-      >
-        <p className="text-primary font-mono text-sm md:text-base mb-4 tracking-wider">Hello, I&apos;m</p>
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 text-balance">
-          <span className="text-foreground">Josiah Lamuel</span>{" "}
-          <span className="text-primary relative">
-            Rosell
-            <svg
-              className="absolute -bottom-2 left-0 w-full"
-              viewBox="0 0 200 8"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M1 5.5C47 2 153 2 199 5.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                className="text-primary/50"
-              />
-            </svg>
+        <h1
+          aria-label="Josiah Lamuel Rosell"
+          className="text-[clamp(3.2rem,11.5vw,10.5rem)] font-semibold leading-[0.88] tracking-[-0.045em]"
+        >
+          <span className="rise block" style={{ "--d": "80ms" } as React.CSSProperties}>
+            <Letters text="Josiah Lamuel" />
+          </span>
+          <span
+            className="rise block font-serif font-normal italic tracking-[-0.02em] text-primary"
+            style={{ "--d": "160ms" } as React.CSSProperties}
+          >
+            <Letters text="Rosell" />
+            <span aria-hidden className="text-foreground">.</span>
           </span>
         </h1>
 
-        <div className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-4 h-8">
-          <TypeWriter
-            texts={TYPEWRITER_TEXTS}
-            className="font-medium"
-          />
-        </div>
+        <div className="mt-12 grid gap-10 border-t border-border pt-8 md:grid-cols-12">
+          <p
+            className="rise text-lg leading-relaxed text-muted-foreground text-pretty md:col-span-5 md:text-xl"
+            style={{ "--d": "260ms" } as React.CSSProperties}
+          >
+            Computer Science student at De La Salle Lipa. I build web apps that make messy, real-world processes —{" "}
+            <span className="text-foreground">aid distribution, campus facilities, study tools</span> — simple and
+            accountable.
+          </p>
 
-        <p className="text-base md:text-lg text-muted-foreground/80 max-w-xl mx-auto mb-10 text-pretty">
-          Building solutions at the intersection of code, creativity, and purpose.
-        </p>
+          <dl
+            className="rise grid gap-3 text-sm md:col-span-4 md:col-start-6"
+            style={{ "--d": "340ms" } as React.CSSProperties}
+          >
+            {FACTS.map((f) => (
+              <div key={f.k} className="grid grid-cols-[5.5rem_1fr] gap-3">
+                <dt className="label pt-0.5">{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))}
+          </dl>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href="/images/CV.pdf"
-            download="Josiah_Lamuel_Rosell_CV.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative px-8 py-4 bg-primary text-primary-foreground rounded-xl font-medium overflow-hidden transition-all duration-300 hover:scale-105 hover:glow flex items-center justify-center gap-2"
+          <div
+            className="rise flex flex-wrap items-start gap-2 md:col-span-3 md:flex-col md:items-end"
+            style={{ "--d": "420ms" } as React.CSSProperties}
           >
-            <Download className="w-4 h-4 relative z-10 group-hover:-translate-y-1 transition-transform" />
-            <span className="relative z-10">Download CV</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </a>
-          <a
-            href="#projects"
-            className="group px-8 py-4 glass rounded-xl font-medium transition-all duration-300 hover:scale-105 hover:border-primary/50 flex items-center justify-center gap-2"
-          >
-            View Projects
-          </a>
-          <a
-            href="#contact"
-            className="group px-8 py-4 glass rounded-xl font-medium transition-all duration-300 hover:scale-105 hover:border-primary/50 flex items-center justify-center gap-2"
-          >
-            <Mail className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-            Contact Me
-          </a>
+            <a
+              href="#projects"
+              className="press group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background"
+            >
+              Selected work
+              <ArrowDown className="size-4 transition-transform duration-200 group-hover:translate-y-0.5" />
+            </a>
+            <a
+              href="/images/CV.pdf"
+              download="Josiah_Lamuel_Rosell_CV.pdf"
+              className="press inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium transition-colors hover:border-foreground/40"
+            >
+              Download CV
+            </a>
+            <div className="flex gap-1 md:mt-2">
+              <a
+                href="https://github.com/Josiah44123"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="press grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Github className="size-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/josiahlamuelrosell/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="press grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Linkedin className="size-4" />
+              </a>
+              <a
+                href="#contact"
+                aria-label="Contact"
+                className="press grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <ArrowUpRight className="size-4" />
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-
-      <a href="#about" className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 group">
-        <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">
-          Scroll to explore
-        </span>
-        <ChevronDown className="w-6 h-6 text-muted-foreground animate-bounce group-hover:text-primary transition-colors" />
-      </a>
     </section>
   )
 }

@@ -1,14 +1,15 @@
 "use client"
 
 import { useState } from "react"
-import { useInView } from "@/hooks/use-in-view"
-import { GraduationCap, Briefcase, Calendar, ChevronRight, Award, MapPin, Trophy, Star, BookOpen } from "lucide-react"
+import { Plus } from "lucide-react"
+import { Reveal, SectionHeader } from "@/components/section-header"
+import { cn } from "@/lib/utils"
 
-type TabType = "education" | "experience" | "awards"
+type Kind = "education" | "experience" | "award"
 
 interface TimelineItem {
   id: string
-  type: "education" | "experience" | "award"
+  type: Kind
   title: string
   organization: string
   location?: string
@@ -16,8 +17,6 @@ interface TimelineItem {
   description?: string
   details?: string[]
   highlight?: string
-  icon: typeof GraduationCap
-  gradient: string
 }
 
 const timelineData: TimelineItem[] = [
@@ -35,8 +34,6 @@ const timelineData: TimelineItem[] = [
       "Active member of Junior Philippine Computer Society (JPCS)",
       "Expanding skills in full-stack development and AI technologies",
     ],
-    icon: GraduationCap,
-    gradient: "from-cyan-500 to-blue-500",
   },
   {
     id: "dlsl-dl-running",
@@ -45,8 +42,6 @@ const timelineData: TimelineItem[] = [
     organization: "De La Salle Lipa",
     period: "1st Sem, A.Y. 2025-2026",
     description: "Achieved Third Honors distinction during the first semester of the second year.",
-    icon: Star,
-    gradient: "from-blue-500 to-indigo-500",
   },
   {
     id: "jpcs-president",
@@ -63,8 +58,7 @@ const timelineData: TimelineItem[] = [
       "Works closely with internal and external officials",
       "Coordinates with other university organizations and industry partners",
     ],
-    icon: Briefcase,
-    gradient: "from-rose-500 to-pink-600",
+    highlight: "Current",
   },
   {
     id: "jpcs-project-head",
@@ -81,8 +75,6 @@ const timelineData: TimelineItem[] = [
       "Works closely with internal and external officials",
       "Coordinates with other university organizations and industry partners",
     ],
-    icon: Briefcase,
-    gradient: "from-orange-500 to-red-500",
   },
   {
     id: "dlsl-dl-1y2s",
@@ -91,8 +83,6 @@ const timelineData: TimelineItem[] = [
     organization: "De La Salle Lipa",
     period: "2nd Sem, A.Y. 2024-2025",
     description: "Achieved Second Honors distinction during the second semester of the first year.",
-    icon: Star,
-    gradient: "from-cyan-500 to-blue-500",
   },
   {
     id: "nstp-lingkod",
@@ -101,8 +91,6 @@ const timelineData: TimelineItem[] = [
     organization: "De La Salle Lipa",
     period: "June 5, 2025",
     description: "Recognized for outstanding service and dedication to the National Service Training Program.",
-    icon: Award,
-    gradient: "from-green-500 to-emerald-500",
   },
   {
     id: "dlsl-dl-1y1s",
@@ -111,10 +99,7 @@ const timelineData: TimelineItem[] = [
     organization: "De La Salle Lipa",
     period: "1st Sem, A.Y. 2024-2025",
     description: "Achieved Second Honors distinction during the first semester of the first year.",
-    icon: Star,
-    gradient: "from-cyan-500 to-blue-500",
   },
-
   {
     id: "mayor-excellence",
     type: "award",
@@ -122,12 +107,7 @@ const timelineData: TimelineItem[] = [
     organization: "Municipality of Marilao, Bulacan",
     period: "2024",
     description: "Special recognition awarded by the former Mayor of Marilao upon graduating Senior High School.",
-    details: [
-      "Awarded during Grade 12 graduation",
-      "Recognized for academic performance and community potential"
-    ],
-    icon: Trophy,
-    gradient: "from-purple-500 to-pink-500",
+    details: ["Awarded during Grade 12 graduation", "Recognized for academic performance and community potential"],
   },
   {
     id: "honors-shs",
@@ -136,8 +116,6 @@ const timelineData: TimelineItem[] = [
     organization: "Barcelona Academy",
     period: "2022 – 2024",
     description: "Achieved With High Honors distinction throughout Senior High School in the STEM strand.",
-    icon: Trophy,
-    gradient: "from-yellow-500 to-amber-500",
   },
   {
     id: "barcelona-shs",
@@ -154,10 +132,7 @@ const timelineData: TimelineItem[] = [
       "Graduated with High Honors",
     ],
     highlight: "With High Honors",
-    icon: BookOpen,
-    gradient: "from-violet-500 to-purple-500",
   },
-
   {
     id: "honors-jhs",
     type: "award",
@@ -171,8 +146,6 @@ const timelineData: TimelineItem[] = [
       "Grade 9 – With High Honors",
       "Grade 10 – With High Honors",
     ],
-    icon: Star,
-    gradient: "from-yellow-500 to-amber-500",
   },
   {
     id: "barcelona-jhs",
@@ -188,145 +161,132 @@ const timelineData: TimelineItem[] = [
       "Active participation in academic competitions",
     ],
     highlight: "Consistent High Honors",
-    icon: GraduationCap,
-    gradient: "from-emerald-500 to-teal-500",
   },
 ]
 
-export function JourneySection() {
-  const { ref, isInView } = useInView()
-  const [activeTab, setActiveTab] = useState<TabType>("education")
-  const [expandedItem, setExpandedItem] = useState<string | null>(null)
+const TABS: { id: Kind; label: string }[] = [
+  { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
+  { id: "award", label: "Awards" },
+]
 
-  const tabs: { id: TabType; label: string; icon: typeof GraduationCap }[] = [
-    { id: "education", label: "Education", icon: GraduationCap },
-    { id: "experience", label: "Experience", icon: Briefcase },
-    { id: "awards", label: "Awards", icon: Award },
-  ]
-
-  const filteredItems = timelineData.filter((item) =>
-    activeTab === "awards" ? item.type === "award" : item.type === activeTab,
+function Row({ item, open, onToggle }: { item: TimelineItem; open: boolean; onToggle: () => void }) {
+  const expandable = Boolean(item.details?.length)
+  const panelId = `${item.id}-details`
+  const body = (
+    <>
+      <span className="label pt-1.5 md:col-span-3">{item.period}</span>
+      <span className="md:col-span-8">
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-xl font-medium tracking-tight md:text-2xl">{item.title}</span>
+          {item.highlight && (
+            <span className="rounded-full border border-primary/40 px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-primary">
+              {item.highlight}
+            </span>
+          )}
+        </span>
+        <span className="mt-1 block text-muted-foreground">
+          {item.organization}
+          {item.location && <> · {item.location}</>}
+        </span>
+        {item.description && <span className="mt-3 block max-w-2xl text-pretty text-muted-foreground">{item.description}</span>}
+      </span>
+      {expandable && (
+        <span className="hidden justify-end pt-1.5 md:col-span-1 md:flex">
+          <Plus
+            aria-hidden
+            className={cn("size-5 transition-transform duration-300 ease-[var(--ease-out)]", open && "rotate-45 text-primary")}
+          />
+        </span>
+      )}
+    </>
   )
 
   return (
-    <section id="journey" className="py-20 px-4 bg-secondary/30 relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
-      </div>
-
-      <div className="container mx-auto max-w-5xl relative z-10">
-        <div
-          ref={ref}
-          className={`transition-all duration-700 ${isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-            }`}
+    <li className="border-b border-border">
+      {expandable ? (
+        <button
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="group grid w-full gap-2 py-7 text-left transition-colors hover:bg-secondary/40 md:grid-cols-12 md:gap-6 md:px-3"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 flex items-center gap-3">
-            <span className="text-primary">🚀</span> My Journey
-          </h2>
-          <div className="w-20 h-1 bg-primary rounded-full mb-8" />
+          {body}
+        </button>
+      ) : (
+        <div className="grid gap-2 py-7 md:grid-cols-12 md:gap-6 md:px-3">{body}</div>
+      )}
 
-          <div className="flex flex-wrap gap-2 mb-8">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-3 rounded-xl font-medium transition-all duration-300 ${activeTab === tab.id
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                  : "glass hover:bg-primary/10"
-                  }`}
-              >
-                <tab.icon className="w-5 h-5" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative">
-            <div className="absolute left-6 md:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-accent to-primary/20" />
-
-            <div className="space-y-6">
-              {filteredItems.map((item, index) => (
-                <div
-                  key={item.id}
-                  className={`relative pl-16 md:pl-20 transition-all duration-500 ${isInView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"
-                    }`}
-                  style={{ transitionDelay: `${index * 150}ms` }}
-                >
-                  <div
-                    className={`absolute left-4 md:left-6 top-6 w-4 h-4 rounded-full bg-gradient-to-r ${item.gradient} shadow-lg animate-pulse-glow`}
-                  />
-
-                  <div
-                    onClick={() => setExpandedItem(expandedItem === item.id ? null : item.id)}
-                    className={`glass rounded-2xl p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 ${expandedItem === item.id ? "border-primary/50 shadow-lg shadow-primary/10" : ""
-                      }`}
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className={`p-3 rounded-xl bg-gradient-to-r ${item.gradient} bg-opacity-20 flex-shrink-0`}>
-                        <item.icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
-                          <h3 className="text-lg md:text-xl font-bold">{item.title}</h3>
-                          {item.highlight && (
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${item.gradient} text-white`}
-                            >
-                              {item.highlight}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-primary font-medium mb-2">{item.organization}</p>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-3">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-4 h-4" />
-                            {item.period}
-                          </span>
-                          {item.location && (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-4 h-4" />
-                              {item.location}
-                            </span>
-                          )}
-                        </div>
-
-                        {item.description && <p className="text-muted-foreground mb-3">{item.description}</p>}
-
-                        {item.details && (
-                          <div
-                            className={`overflow-hidden transition-all duration-300 ${expandedItem === item.id ? "max-h-96 opacity-100 mt-4" : "max-h-0 opacity-0"
-                              }`}
-                          >
-                            <div className="pt-4 border-t border-border/50">
-                              <ul className="space-y-2">
-                                {item.details.map((detail, idx) => (
-                                  <li key={idx} className="flex items-start gap-2 text-muted-foreground">
-                                    <ChevronRight className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                                    <span>{detail}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-                        )}
-
-                        {item.details && (
-                          <button className="text-sm text-primary hover:underline mt-2 flex items-center gap-1">
-                            {expandedItem === item.id ? "Show less" : "Show more"}
-                            <ChevronRight
-                              className={`w-4 h-4 transition-transform ${expandedItem === item.id ? "rotate-90" : ""}`}
-                            />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+      {expandable && (
+        // grid-rows 0fr→1fr animates height without measuring.
+        <div
+          id={panelId}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--ease-out)]",
+            open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+        >
+          <div className="overflow-hidden" inert={!open}>
+            <ul className="space-y-2 pb-7 md:ml-[25%] md:px-3 md:pl-6">
+              {item.details!.map((d) => (
+                <li key={d} className="flex gap-3 text-muted-foreground">
+                  <span className="text-primary">—</span>
+                  {d}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
+      )}
+    </li>
+  )
+}
+
+export function JourneySection() {
+  const [tab, setTab] = useState<Kind>("experience")
+  const [openId, setOpenId] = useState<string | null>("jpcs-president")
+  const items = timelineData.filter((i) => i.type === tab)
+
+  return (
+    <section id="journey" className="px-4 py-24 md:py-32">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeader index="02" kicker="Journey" title={<>Where I&apos;ve been, <em className="text-primary">what I&apos;ve led.</em></>} />
+
+        <Reveal>
+          <div role="tablist" aria-label="Journey category" className="mb-6 flex flex-wrap gap-2">
+            {TABS.map((t) => {
+              const count = timelineData.filter((i) => i.type === t.id).length
+              const selected = tab === t.id
+              return (
+                <button
+                  key={t.id}
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    "press rounded-full border px-4 py-2 text-sm transition-colors",
+                    selected
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+                  )}
+                >
+                  {t.label} <span className="ml-1 font-mono text-xs opacity-60">{count}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <ul key={tab} role="tabpanel" className="rise border-t border-border" style={{ animationDuration: "400ms" }}>
+            {items.map((item) => (
+              <Row
+                key={item.id}
+                item={item}
+                open={openId === item.id}
+                onToggle={() => setOpenId(openId === item.id ? null : item.id)}
+              />
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   )

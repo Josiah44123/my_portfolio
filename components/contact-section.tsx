@@ -1,47 +1,39 @@
 "use client"
 import { useState } from "react"
-import { useInView } from "@/hooks/use-in-view"
-import { Mail, Phone, Linkedin, Github, Download, ExternalLink } from "lucide-react"
+import { ArrowUpRight, Check, Copy } from "lucide-react"
 import { useToast, ToastContainer } from "@/components/ui/toast"
+import { Reveal } from "@/components/section-header"
+import { cn } from "@/lib/utils"
+
+const EMAIL = "roselljosiahlamuel@gmail.com"
 
 const contactLinks = [
-  {
-    icon: Mail,
-    label: "Email Me",
-    value: "roselljosiahlamuel@gmail.com",
-    href: "mailto:roselljosiahlamuel@gmail.com",
-    color: "from-red-500 to-orange-500",
-  },
-  {
-    icon: Phone,
-    label: "Call Me",
-    value: "+63 938 394 4834",
-    href: "tel:+639383944834", 
-    color: "from-green-500 to-emerald-500",
-  },
-  {
-    icon: Linkedin,
-    label: "LinkedIn",
-    value: "Connect with me",
-    href: "https://www.linkedin.com/in/josiahlamuelrosell/",
-    color: "from-blue-500 to-blue-600",
-  },
-  {
-    icon: Github,
-    label: "GitHub",
-    value: "View my projects",
-    href: "https://github.com/Josiah44123",
-    color: "from-gray-500 to-gray-700",
-  },
+  { label: "Phone", value: "+63 938 394 4834", href: "tel:+639383944834" },
+  { label: "LinkedIn", value: "in/josiahlamuelrosell", href: "https://www.linkedin.com/in/josiahlamuelrosell/" },
+  { label: "GitHub", value: "Josiah44123", href: "https://github.com/Josiah44123" },
+  { label: "Résumé", value: "Download CV (PDF)", href: "/images/CV.pdf", download: "Josiah_Lamuel_Rosell_CV.pdf" },
 ]
 
+const inputClass =
+  "w-full rounded-md border border-border bg-transparent px-4 py-3 transition-colors placeholder:text-muted-foreground/60 hover:border-foreground/30 focus:border-primary focus:outline-none aria-[invalid=true]:border-destructive"
+
 export function ContactSection() {
-  const { ref, isInView } = useInView()
   const [formData, setFormData] = useState({ name: "", email: "", message: "" })
   const [errors, setErrors] = useState({ name: "", email: "", message: "" })
   const [touched, setTouched] = useState({ name: false, email: false, message: false })
   const [submitted, setSubmitted] = useState(false)
+  const [copied, setCopied] = useState(false)
   const { toasts, addToast, removeToast } = useToast()
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      addToast("Couldn't copy — the address is " + EMAIL, "error", 4000)
+    }
+  }
 
   const validateForm = (values = formData) => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -86,126 +78,154 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contact" className="py-20 px-4 bg-secondary/30">
-      <div className="container mx-auto max-w-4xl">
-        <div
-          ref={ref}
-          className={`transition-all duration-700 ${
-            isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-2 flex items-center justify-center gap-3">
-              <span className="text-primary">📬</span> Get In Touch!
-            </h2>
-            <div className="w-20 h-1 bg-primary rounded-full mb-4 mx-auto" />
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              I&apos;m always open to discussing about new opportunities, collaborations, or just having a chat regarding
-              technology and innovation.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4 mb-8">
-            {contactLinks.map((link, index) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith("http") ? "_blank" : undefined}
-                rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="glass rounded-xl p-5 flex items-center gap-4 hover:-translate-y-1 transition-all duration-300 group hover:border-primary/50 hover:glow-sm"
-                style={{
-                  transitionDelay: `${index * 100}ms`,
-                  opacity: isInView ? 1 : 0,
-                  transform: isInView ? "translateY(0)" : "translateY(20px)",
-                }}
-              >
-                <div className={`p-3 rounded-xl bg-gradient-to-br ${link.color} text-white`}>
-                  <link.icon className="w-5 h-5" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold group-hover:text-primary transition-colors">{link.label}</h3>
-                  <p className="text-sm text-muted-foreground">{link.value}</p>
-                </div>
-                <ExternalLink className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-              </a>
-            ))}
-          </div>
+    <section id="contact" className="px-4 py-24 md:py-32">
+      <div className="mx-auto max-w-6xl border-t border-border pt-6">
+        <Reveal>
+          <p className="label">
+            <span className="text-primary">07</span> / Contact
+          </p>
+          <h2 className="mt-10 text-[clamp(3rem,9vw,8rem)] font-semibold leading-[0.9] tracking-[-0.045em]">
+            Let&apos;s build
+            <br />
+            <em className="font-serif font-normal tracking-[-0.02em] text-primary">something.</em>
+          </h2>
+          <p className="mt-8 max-w-xl text-lg text-muted-foreground text-pretty">
+            Always open to new opportunities, collaborations, or just a chat about technology and innovation.
+          </p>
 
-          <div className="glass rounded-xl p-8 mb-8 max-w-2xl mx-auto">
-            <h3 className="text-xl font-bold mb-6 text-center">Send Me a Message</h3>
-            <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
-              <div className="grid sm:grid-cols-2 gap-4">
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group text-xl font-medium tracking-tight underline decoration-border decoration-2 underline-offset-8 transition-colors hover:decoration-primary sm:text-3xl"
+            >
+              {EMAIL}
+            </a>
+            <button
+              onClick={copyEmail}
+              className="press inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+              aria-live="polite"
+            >
+              {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </Reveal>
+
+        <div className="mt-20 grid gap-16 md:grid-cols-12">
+          <Reveal className="md:col-span-5">
+            <ul className="border-t border-border">
+              {contactLinks.map((l) => {
+                const external = l.href.startsWith("http")
+                return (
+                  <li key={l.label} className="border-b border-border">
+                    <a
+                      href={l.href}
+                      download={l.download}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noopener noreferrer" : undefined}
+                      className="group grid grid-cols-[6rem_1fr_auto] items-center gap-4 py-4"
+                    >
+                      <span className="label">{l.label}</span>
+                      <span className="transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-1">
+                        {l.value}
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden
+                        className="size-4 text-muted-foreground transition-colors group-hover:text-primary"
+                      />
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </Reveal>
+
+          <Reveal delay={80} className="md:col-span-6 md:col-start-7">
+            <h3 className="label mb-6">Or leave a message</h3>
+            <form onSubmit={handleFormSubmit} className="space-y-5" noValidate>
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="name" className="text-sm font-medium">Name</label>
+                  <label htmlFor="name" className="text-sm font-medium">
+                    Name
+                  </label>
                   <input
                     id="name"
                     type="text"
                     name="name"
+                    autoComplete="name"
                     value={formData.name}
                     onChange={handleInputChange}
                     placeholder="Your name"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? "name-error" : undefined}
-                    className="w-full px-4 py-2 rounded-lg bg-background border border-white/10 focus:border-primary/50 focus:outline-none transition-colors"
+                    className={inputClass}
                   />
-                  {errors.name && <p id="name-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{errors.name}</p>}
+                  {errors.name && (
+                    <p id="name-error" role="alert" className="text-sm text-destructive">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="email" className="text-sm font-medium">Email</label>
+                  <label htmlFor="email" className="text-sm font-medium">
+                    Email
+                  </label>
                   <input
                     id="email"
                     type="email"
                     name="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    placeholder="your@email.com"
+                    placeholder="you@email.com"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? "email-error" : undefined}
-                    className="w-full px-4 py-2 rounded-lg bg-background border border-white/10 focus:border-primary/50 focus:outline-none transition-colors"
+                    className={inputClass}
                   />
-                  {errors.email && <p id="email-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{errors.email}</p>}
+                  {errors.email && (
+                    <p id="email-error" role="alert" className="text-sm text-destructive">
+                      {errors.email}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <label htmlFor="message" className="text-sm font-medium">Message</label>
+                <label htmlFor="message" className="text-sm font-medium">
+                  Message
+                </label>
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}
-                  placeholder="Your message here..."
-                  rows={4}
+                  placeholder="What are you working on?"
+                  rows={5}
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? "message-error" : undefined}
-                  className="w-full px-4 py-2 rounded-lg bg-background border border-white/10 focus:border-primary/50 focus:outline-none transition-colors resize-none"
+                  className={cn(inputClass, "resize-none")}
                 />
-                {errors.message && <p id="message-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{errors.message}</p>}
+                {errors.message && (
+                  <p id="message-error" role="alert" className="text-sm text-destructive">
+                    {errors.message}
+                  </p>
+                )}
               </div>
-              <button
-                type="submit"
-                className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:scale-105 transition-all duration-300"
-              >
-                Send Message
-              </button>
-              {submitted && (
-                <p className="text-center text-green-500 text-sm font-medium">
-                  Message submitted successfully! ✓
-                </p>
-              )}
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="submit"
+                  className="press group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background"
+                >
+                  Send message
+                  <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </button>
+                {submitted && (
+                  <p className="text-sm text-primary" role="status">
+                    Message submitted ✓
+                  </p>
+                )}
+              </div>
             </form>
-          </div>
-          
-          <div className="text-center">
-            <a
-              href="/images/CV.pdf"
-              download="Josiah_Lamuel_Rosell_CV.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-xl font-medium transition-all duration-300 hover:scale-105 hover:glow group cursor-pointer"
-            >
-              <Download className="w-5 h-5 group-hover:animate-bounce" />
-              Download   CV
-            </a>
-          </div>
+          </Reveal>
         </div>
       </div>
 

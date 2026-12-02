@@ -35,7 +35,7 @@ export const useToast = () => {
 
 export function ToastContainer({ toasts, onRemove }: { toasts: Toast[]; onRemove: (id: string) => void }) {
   return (
-    <div className="fixed inset-x-4 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-3 pointer-events-none">
+    <div className="fixed inset-x-4 bottom-6 z-40 flex flex-col items-center gap-3 pointer-events-none" role="status" aria-live="polite">
       {toasts.map(toast => (
         <Toast key={toast.id} toast={toast} onRemove={onRemove} />
       ))}
@@ -47,20 +47,20 @@ function Toast({ toast, onRemove }: { toast: Toast; onRemove: (id: string) => vo
   const [isExiting, setIsExiting] = useState(false)
 
   const bgColor = {
-    success: "bg-green-500/10 border-green-500/30 text-green-400",
-    error: "bg-red-500/10 border-red-500/30 text-red-400",
-    info: "bg-blue-500/10 border-blue-500/30 text-blue-400"
+    success: "bg-foreground text-background border-foreground",
+    error: "bg-background text-destructive border-destructive/40",
+    info: "bg-background text-foreground border-border"
   }[toast.type]
 
   const handleClose = () => {
     setIsExiting(true)
-    setTimeout(() => onRemove(toast.id), 300)
+    setTimeout(() => onRemove(toast.id), 200)
   }
 
   return (
     <div
-      className={`${bgColor} pointer-events-auto border rounded-lg px-4 py-3 flex items-start gap-3 min-w-72 max-w-md backdrop-blur-sm transition-all duration-300 ${
-        isExiting ? "opacity-0 translate-x-full" : "opacity-100 translate-x-0"
+      className={`${bgColor} pointer-events-auto border rounded-lg px-4 py-3 flex items-start gap-3 min-w-72 max-w-md shadow-lg rise transition-[opacity,transform] duration-200 ${
+        isExiting ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0"
       }`}
     >
       <div className="flex-1 text-sm leading-relaxed">{toast.message}</div>
