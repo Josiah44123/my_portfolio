@@ -87,7 +87,7 @@ export function HeroSection() {
       <div className="relative mx-auto w-full max-w-6xl">
         <div className="rise mb-10 flex flex-wrap items-center gap-x-6 gap-y-2 label" style={{ "--d": "0ms" } as React.CSSProperties}>
           <span className="flex items-center gap-2 text-foreground">
-            <span className="size-1.5 rounded-full bg-primary [animation:pulse-dot_2s_ease-in-out_infinite]" />
+            <span className="size-1.5 rounded-full bg-accent [animation:pulse-dot_2s_ease-in-out_infinite]" />
             Open to internships
           </span>
           <span>Lipa, PH · {time ?? "--:--"} PHT</span>

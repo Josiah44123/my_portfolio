@@ -288,7 +288,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
               <Cover project={project} />
             </div>
 
-            {project.award && <p className="font-serif text-2xl italic text-primary">{project.award}</p>}
+            {project.award && <p className="font-serif text-2xl italic text-accent">{project.award}</p>}
             <p className="text-lg leading-relaxed text-pretty">{project.details.overview}</p>
 
             <div className="grid gap-10 md:grid-cols-[10rem_1fr]">
@@ -405,14 +405,14 @@ export function ProjectsSection() {
                     <span className="block text-2xl font-medium tracking-tight transition-transform duration-300 ease-[var(--ease-out)] md:text-4xl md:group-hover:translate-x-2">
                       {p.title}
                     </span>
-                    {p.award && <span className="mt-1 block font-serif text-lg italic text-primary">{p.award}</span>}
+                    {p.award && <span className="mt-1 block font-serif text-lg italic text-accent">{p.award}</span>}
                     <span className="mt-2 block max-w-xl text-sm text-muted-foreground text-pretty md:hidden">{p.description}</span>
                   </span>
                   <span className="hidden text-sm text-muted-foreground md:block">{p.tags.slice(0, 3).join(" · ")}</span>
                   <span className="label hidden md:block">{p.category}</span>
                   <ArrowUpRight
                     aria-hidden
-                    className="size-5 text-muted-foreground transition-[transform,color] duration-300 ease-[var(--ease-out)] group-hover:rotate-45 group-hover:text-primary"
+                    className="size-5 text-muted-foreground transition-[transform,color] duration-300 ease-[var(--ease-out)] group-hover:rotate-45 group-hover:text-accent"
                   />
                 </button>
               </li>

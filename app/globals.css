@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Cool paper / ink palette with a single blue accent. */
+/* Cool paper / ink palette with a blue primary with a magenta accent for display italics. */
 :root {
   --background: oklch(0.975 0.004 250);
   --foreground: oklch(0.2 0.01 250);
@@ -16,7 +16,7 @@
   --secondary-foreground: oklch(0.2 0.01 250);
   --muted: oklch(0.93 0.006 250);
   --muted-foreground: oklch(0.47 0.01 250);
-  --accent: oklch(0.52 0.19 258);
+  --accent: oklch(0.56 0.23 340);
   --accent-foreground: oklch(0.985 0.003 250);
   --destructive: oklch(0.52 0.2 27);
   --destructive-foreground: oklch(0.985 0 0);
@@ -55,7 +55,7 @@
   --secondary-foreground: oklch(0.94 0.006 250);
   --muted: oklch(0.22 0.005 250);
   --muted-foreground: oklch(0.68 0.01 250);
-  --accent: oklch(0.72 0.15 250);
+  --accent: oklch(0.72 0.19 345);
   --accent-foreground: oklch(0.155 0.004 250);
   --destructive: oklch(0.6 0.2 27);
   --destructive-foreground: oklch(0.95 0 0);

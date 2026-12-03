@@ -131,7 +131,7 @@ export function ContactSection() {
                       </span>
                       <ArrowUpRight
                         aria-hidden
-                        className="size-4 text-muted-foreground transition-colors group-hover:text-primary"
+                        className="size-4 text-muted-foreground transition-colors group-hover:text-accent"
                       />
                     </a>
                   </li>

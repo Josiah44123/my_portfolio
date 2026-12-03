@@ -180,7 +180,7 @@ function Row({ item, open, onToggle }: { item: TimelineItem; open: boolean; onTo
         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="text-xl font-medium tracking-tight md:text-2xl">{item.title}</span>
           {item.highlight && (
-            <span className="rounded-full border border-primary/40 px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-primary">
+            <span className="rounded-full border border-accent/50 px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-accent">
               {item.highlight}
             </span>
           )}

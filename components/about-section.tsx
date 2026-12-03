@@ -56,7 +56,7 @@ export function AboutSection() {
               <ol className="mt-14 border-t border-border">
                 {PRINCIPLES.map((p, i) => (
                   <li key={p.title} className="group grid grid-cols-[3rem_1fr] gap-4 border-b border-border py-5">
-                    <span className="label pt-1 transition-colors group-hover:text-primary">0{i + 1}</span>
+                    <span className="label pt-1 transition-colors group-hover:text-accent">0{i + 1}</span>
                     <div>
                       <h3 className="font-medium">{p.title}</h3>
                       <p className="mt-1 text-muted-foreground">{p.body}</p>

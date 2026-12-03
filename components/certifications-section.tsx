@@ -223,7 +223,7 @@ export function CertificationsSection() {
                           <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span className="text-lg font-medium tracking-tight">{c.title}</span>
                             {c.badge && (
-                              <span className="rounded-full border border-primary/40 px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-primary">
+                              <span className="rounded-full border border-accent/50 px-2 py-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-accent">
                                 {c.badge}
                               </span>
                             )}
@@ -236,7 +236,7 @@ export function CertificationsSection() {
                         </span>
                         <ArrowUpRight
                           aria-label="View credential"
-                          className="mt-1 size-5 text-muted-foreground transition-[transform,color] duration-300 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                          className="mt-1 size-5 text-muted-foreground transition-[transform,color] duration-300 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
                         />
                       </a>
                     </li>
