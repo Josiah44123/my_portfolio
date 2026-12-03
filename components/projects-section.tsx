@@ -250,37 +250,6 @@ function Cover({ project, className }: { project: Project; className?: string })
   )
 }
 
-// Floating preview that eases toward the cursor (desktop with a fine pointer only).
-function useCursorFollow() {
-  const el = useRef<HTMLDivElement>(null)
-  const target = useRef({ x: 0, y: 0 })
-  const pos = useRef({ x: 0, y: 0 })
-  const raf = useRef(0)
-
-  const loop = () => {
-    pos.current.x += (target.current.x - pos.current.x) * 0.16
-    pos.current.y += (target.current.y - pos.current.y) * 0.16
-    if (el.current) el.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`
-    raf.current = requestAnimationFrame(loop)
-  }
-
-  useEffect(() => () => cancelAnimationFrame(raf.current), [])
-
-  return {
-    el,
-    move: (x: number, y: number) => {
-      target.current = { x, y }
-    },
-    start: (x: number, y: number) => {
-      pos.current = { x, y }
-      target.current = { x, y }
-      cancelAnimationFrame(raf.current)
-      raf.current = requestAnimationFrame(loop)
-    },
-    stop: () => cancelAnimationFrame(raf.current),
-  }
-}
-
 function ProjectDialog({ project, onClose }: { project: Project | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -383,8 +352,6 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
 export function ProjectsSection() {
   const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>("All")
   const [selected, setSelected] = useState<Project | null>(null)
-  const [hovered, setHovered] = useState<string | null>(null)
-  const follow = useCursorFollow()
 
   const list = filter === "All" ? projects : projects.filter((p) => p.category === filter)
 
@@ -419,27 +386,21 @@ export function ProjectsSection() {
             </p>
           </div>
 
-          <ul
-            className="border-t border-border"
-            onPointerEnter={(e) => e.pointerType === "mouse" && follow.start(e.clientX, e.clientY)}
-            onPointerMove={(e) => follow.move(e.clientX, e.clientY)}
-            onPointerLeave={() => {
-              setHovered(null)
-              follow.stop()
-            }}
-          >
+          <ul className="border-t border-border">
             {list.map((p, i) => (
               <li key={p.title} className="border-b border-border">
                 <button
                   onClick={() => setSelected(p)}
-                  onPointerEnter={() => setHovered(p.title)}
-                  onFocus={() => setHovered(null)}
-                  className={cn(
-                    "group grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-3 py-6 text-left transition-opacity duration-300 md:grid-cols-[3rem_1fr_14rem_7rem_2rem] md:py-8",
-                    hovered && hovered !== p.title && "md:opacity-40",
-                  )}
+                  className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-3 py-6 text-left md:grid-cols-[3rem_9rem_1fr_14rem_7rem_2rem] md:items-center md:gap-x-6"
                 >
                   <span className="label">{String(i + 1).padStart(2, "0")}</span>
+                  {/* Thumbnail: own column on desktop, full-width under the title on mobile. */}
+                  <span className="order-last col-span-2 col-start-2 block aspect-[16/10] overflow-hidden rounded-md bg-secondary md:order-none md:col-span-1 md:col-start-auto">
+                    <Cover
+                      project={p}
+                      className="grayscale-[40%] transition-[filter,transform] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04] group-hover:grayscale-0 [&>span]:text-base"
+                    />
+                  </span>
                   <span>
                     <span className="block text-2xl font-medium tracking-tight transition-transform duration-300 ease-[var(--ease-out)] md:text-4xl md:group-hover:translate-x-2">
                       {p.title}
@@ -453,37 +414,11 @@ export function ProjectsSection() {
                     aria-hidden
                     className="size-5 text-muted-foreground transition-[transform,color] duration-300 ease-[var(--ease-out)] group-hover:rotate-45 group-hover:text-primary"
                   />
-                  {/* Touch screens have no hover preview, so show the image inline. */}
-                  <span className="col-span-2 col-start-2 block aspect-[16/9] overflow-hidden rounded-lg bg-secondary [@media(hover:hover)_and_(pointer:fine)]:hidden">
-                    <Cover project={p} />
-                  </span>
                 </button>
               </li>
             ))}
           </ul>
         </Reveal>
-      </div>
-
-      <div
-        ref={follow.el}
-        aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-40 hidden [@media(hover:hover)_and_(pointer:fine)]:block"
-      >
-        <div
-          className={cn(
-            "relative -translate-x-1/2 -translate-y-1/2 aspect-[4/3] w-80 overflow-hidden rounded-lg bg-secondary shadow-2xl transition-[opacity,scale] duration-300 ease-[var(--ease-out)]",
-            hovered ? "scale-100 opacity-100" : "scale-90 opacity-0",
-          )}
-        >
-          {projects.map((p) => (
-            <div
-              key={p.title}
-              className={cn("absolute inset-0 transition-opacity duration-300", hovered === p.title ? "opacity-100" : "opacity-0")}
-            >
-              <Cover project={p} />
-            </div>
-          ))}
-        </div>
       </div>
 
       <ProjectDialog project={selected} onClose={() => setSelected(null)} />

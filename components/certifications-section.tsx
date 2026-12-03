@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react"
 import { Reveal, SectionHeader } from "@/components/section-header"
 
-type Category = "Project Management" | "Internet of Things (IoT)" | "Data & AI" | "Development" | "Business & Management"
+type Category = "Project Management" | "Networking, IoT & Security" | "Data & AI" | "Development" | "Business & Management"
 
 interface Certification {
   title: string
@@ -15,6 +15,60 @@ interface Certification {
 }
 
 const certifications: Certification[] = [
+  {
+    title: "Introduction to AI",
+    issuer: "MinnaLearn (Elements of AI)",
+    date: "Issued Oct 2026",
+    credentialId: "N/A",
+    credentialUrl: "https://www.linkedin.com/in/josiahlamuelrosell/details/certifications/",
+    skills: ["Artificial Intelligence"],
+    category: "Data & AI",
+  },
+  {
+    title: "Cisco Packet Tracer",
+    issuer: "Cisco Networking Academy",
+    date: "Issued Sep 2026",
+    credentialId: "N/A",
+    credentialUrl: "https://www.linkedin.com/in/josiahlamuelrosell/details/certifications/",
+    skills: ["Networking", "Packet Tracer"],
+    category: "Networking, IoT & Security",
+  },
+  {
+    title: "Introduction to Cybersecurity",
+    issuer: "Cisco Networking Academy",
+    date: "Issued Aug 2026",
+    credentialId: "N/A",
+    credentialUrl: "https://www.linkedin.com/in/josiahlamuelrosell/details/certifications/",
+    skills: ["Cybersecurity"],
+    category: "Networking, IoT & Security",
+  },
+  {
+    title: "Foundations of Project Management",
+    issuer: "Google",
+    date: "Issued Jun 2026",
+    credentialId: "VCAI6BJXDPM2",
+    credentialUrl: "https://www.linkedin.com/in/josiahlamuelrosell/details/certifications/",
+    skills: ["Project Management", "Project Planning"],
+    category: "Project Management",
+  },
+  {
+    title: "Digital Marketing Certified",
+    issuer: "HubSpot",
+    date: "Issued May 2026 · Expires Jun 2027",
+    credentialId: "N/A",
+    credentialUrl: "https://www.linkedin.com/in/josiahlamuelrosell/details/certifications/",
+    skills: ["Digital Marketing"],
+    category: "Business & Management",
+  },
+  {
+    title: "Project Quality Management",
+    issuer: "Great Learning",
+    date: "Issued Feb 2026",
+    credentialId: "N/A",
+    credentialUrl: "https://www.linkedin.com/in/josiahlamuelrosell/details/certifications/",
+    skills: ["Quality Management", "Project Management"],
+    category: "Project Management",
+  },
   {
     title: "Project Management Foundations",
     issuer: "LinkedIn Learning",
@@ -41,7 +95,7 @@ const certifications: Certification[] = [
     credentialId: "N/A",
     credentialUrl: "https://www.credly.com/badges/8a19a22c-93f5-41ff-b0f1-35a1929a19c0",
     skills: ["IoT", "Networking", "Digital Transformation"],
-    category: "Internet of Things (IoT)",
+    category: "Networking, IoT & Security",
   },
   {
     title: "Introduction to SQL",
@@ -94,7 +148,7 @@ const certifications: Certification[] = [
   {
     title: "Google Ads Creative Certification",
     issuer: "Google Skillshop",
-    date: "Issued Nov 2025 · Expires Nov 2026",
+    date: "Issued Nov 2025 · Expired Nov 2026",
     credentialId: "167690530",
     credentialUrl: "https://skillshop.credential.net/c9379b6c-3cbc-448a-819a-45df0e8fa7f4",
     skills: ["Creative Strategy", "Advertising"],
@@ -103,7 +157,7 @@ const certifications: Certification[] = [
   {
     title: "Google Ads Display Certification",
     issuer: "Google Skillshop",
-    date: "Issued Jun 2025 · Expires Jun 2026",
+    date: "Issued Jun 2025 · Expired Jun 2026",
     credentialId: "150130236",
     credentialUrl: "https://skillshop.credential.net/912d0b72-e879-48f0-bd48-8faf67d30c65#acc.DB40MCaH",
     skills: ["Advertising", "Marketing Analytics"],
@@ -127,16 +181,25 @@ const certifications: Certification[] = [
     skills: ["Finance", "Budgeting"],
     category: "Business & Management",
   },
+  {
+    title: "Automotive Battery Servicing",
+    issuer: "TESDA",
+    date: "Issued May 2020",
+    credentialId: "N/A",
+    credentialUrl: "https://www.linkedin.com/in/josiahlamuelrosell/details/certifications/",
+    skills: ["Vehicle Maintenance"],
+    category: "Business & Management",
+  },
 ]
 
-const ORDER: Category[] = ["Data & AI", "Development", "Internet of Things (IoT)", "Project Management", "Business & Management"]
+const ORDER: Category[] = ["Data & AI", "Development", "Networking, IoT & Security", "Project Management", "Business & Management"]
 
 export function CertificationsSection() {
   return (
     <section id="certifications" className="px-4 py-24 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeader index="04" kicker="Certifications" title={<>Always <em className="text-primary">learning.</em></>}>
-          {certifications.length} credentials across data, development, IoT and business.
+          {certifications.length} credentials across data, development, networking, security and business.
         </SectionHeader>
 
         <div className="space-y-14">
