@@ -63,6 +63,27 @@ export function HeroSection() {
       onPointerMove={onPointerMove}
       className="relative flex min-h-[min(100svh,60rem)] flex-col justify-end overflow-hidden px-4 pb-10 pt-28 [--x:75%] [--y:30%]"
     >
+      {/* Ambient loop (rendered in-house, ~135 KB). Light theme inverts it so it tints white instead of darkening it. */}
+      <video
+        ref={(v) => {
+          // Reduced motion: keep the still first frame instead of looping.
+          if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) v.pause()
+        }}
+        aria-hidden
+        autoPlay
+        onPlay={(e) => matchMedia("(prefers-reduced-motion: reduce)").matches && e.currentTarget.pause()}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        poster="/videos/hero-poster.jpg"
+        className="pointer-events-none absolute inset-0 size-full object-cover opacity-35 [filter:invert(1)_hue-rotate(180deg)] mix-blend-multiply dark:opacity-80 dark:[filter:none] dark:mix-blend-screen"
+      >
+        <source src="/videos/hero.webm" type="video/webm" />
+        <source src="/videos/hero.mp4" type="video/mp4" />
+      </video>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background to-transparent" />
+
       {/* Dot grid, plus a brighter copy revealed around the cursor. */}
       <div
         aria-hidden
@@ -85,13 +106,15 @@ export function HeroSection() {
       />
 
       <div className="relative mx-auto w-full max-w-6xl">
-        <div className="rise mb-10 flex flex-wrap items-center gap-x-6 gap-y-2 label" style={{ "--d": "0ms" } as React.CSSProperties}>
-          <span className="flex items-center gap-2 text-foreground">
-            <span className="size-1.5 rounded-full bg-accent [animation:pulse-dot_2s_ease-in-out_infinite]" />
-            Open to internships
-          </span>
-          <span>Lipa, PH · {time ?? "--:--"} PHT</span>
-          <span className="hidden sm:inline">Portfolio ’26</span>
+        <div className="mb-8 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div className="rise flex flex-wrap items-center gap-x-6 gap-y-2 label" style={{ "--d": "0ms" } as React.CSSProperties}>
+            <span className="flex items-center gap-2 text-foreground">
+              <span className="size-1.5 rounded-full bg-accent [animation:pulse-dot_2s_ease-in-out_infinite]" />
+              Open to internships
+            </span>
+            <span>Lipa, PH · {time ?? "--:--"} PHT</span>
+            <span className="hidden sm:inline">Portfolio ’26</span>
+          </div>
         </div>
 
         <h1

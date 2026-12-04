@@ -210,3 +210,27 @@
     }
   }
 }
+
+
+/* Hero showreel */
+@keyframes kenburns {
+  from {
+    transform: scale(1.1) translate(1.5%, 1%);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes reel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animation:kenburns"] {
+    animation: none !important;
+  }
+}
